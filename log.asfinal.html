@@ -1,0 +1,1934 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analisis Struktur Balok</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0c4a6e 100%);
+            min-height: 100%;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(14, 165, 233, 0.3);
+            border: 1px solid rgba(14, 165, 233, 0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #0ea5e9;
+            margin-bottom: 5px;
+            font-size: 4.5em;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(14, 165, 233, 0.5);
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            font-weight: 400;
+        }
+        
+        .university {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 40px;
+            font-size: 0.95em;
+            font-weight: 400;
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #0ea5e9;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        input, select {
+            padding: 12px;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+        }
+        
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4);
+        }
+        
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(14, 165, 233, 0.6);
+        }
+        
+        .btn-reset {
+            background: #334155;
+            color: #e2e8f0;
+        }
+        
+        .btn-reset:hover {
+            background: #475569;
+        }
+        
+        .beam-visual {
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(14, 165, 233, 0.3);
+        }
+        
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .result-card {
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .result-card h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .result-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .card-pink {
+            background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+        }
+        
+        .card-blue {
+            background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%);
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4);
+        }
+        
+        .card-green {
+            background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .card-yellow {
+            background: linear-gradient(135deg, #f59e0b 0%, #eab308 100%);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+        
+        .calculations {
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+        }
+        
+        .calc-step {
+            background: #1e293b;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #0ea5e9;
+        }
+        
+        .calc-step h4 {
+            margin: 0 0 15px 0;
+            color: #0ea5e9;
+            font-size: 1.2em;
+        }
+        
+        .calc-step p {
+            margin: 8px 0;
+            line-height: 1.8;
+            color: #cbd5e1;
+        }
+        
+        .formula {
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            color: #e2e8f0;
+            font-size: 0.95em;
+            border: 1px solid #334155;
+        }
+        
+        .diagram-section {
+            margin: 30px 0;
+        }
+        
+        .diagram-title {
+            font-size: 1.5em;
+            color: #0ea5e9;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(14, 165, 233, 0.3);
+        }
+        
+        .section-header {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: white;
+            margin: 30px 0 20px 0;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4);
+        }
+        
+        #resultsSection {
+            display: none;
+        }
+        
+        .info-box {
+            background: #064e3b;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            color: #a7f3d0;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .motivation-box {
+            background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+            animation: fadeInScale 0.5s ease-out;
+        }
+        
+        .motivation-box p {
+            color: white;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 0;
+            line-height: 1.6;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeInScale {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main class="container">
+   <h1 id="mainTitle">ANALISIS STRUKTUR BALOK</h1>
+   <p class="subtitle" id="subtitle">Wulan Wahyuningsih</p>
+   <p class="university" id="university">Universitas Wijayakusuma Purwokerto</p>
+   <div class="section-header">
+    📏 Dimensi Balok
+   </div>
+   <div class="input-grid">
+    <div class="input-group"><label for="length">Panjang Balok Utama (m)</label> <input type="number" id="length" value="6" step="0.1" min="1">
+    </div>
+    <div class="input-group"><label for="useOverhang">Gunakan Overhang (Kantilever)?</label> <select id="useOverhang" onchange="toggleOverhang()"> <option value="no">Tidak</option> <option value="yes">Ya</option> </select>
+    </div>
+   </div>
+   <div id="overhangSection" style="display: none;">
+    <div class="section-header" style="font-size: 1.1em;">
+     ↔️ Dimensi Overhang
+    </div>
+    <div class="input-grid">
+     <div class="input-group"><label for="overhangLeft">Overhang Kiri (m)</label> <input type="number" id="overhangLeft" value="0" step="0.1" min="0">
+     </div>
+     <div class="input-group"><label for="overhangRight">Overhang Kanan (m)</label> <input type="number" id="overhangRight" value="0" step="0.1" min="0">
+     </div>
+    </div>
+   </div>
+   <div class="section-header">
+    🔧 Jenis Tumpuan
+   </div>
+   <div class="input-grid">
+    <div class="input-group"><label for="supportLeft">Tumpuan A (Kiri)</label> <select id="supportLeft"> <option value="pin">Sendi (Pin)</option> <option value="roller">Rol</option> </select>
+    </div>
+    <div class="input-group"><label for="supportRight">Tumpuan B (Kanan)</label> <select id="supportRight"> <option value="roller">Rol</option> <option value="pin">Sendi (Pin)</option> </select>
+    </div>
+   </div>
+   <div class="section-header">
+    ⬇️ Beban Terpusat - Balok Utama
+   </div>
+   <div class="input-grid">
+    <div class="input-group"><label for="load">Beban Terpusat (kN)</label> <input type="number" id="load" value="10" step="0.1" min="0">
+    </div>
+    <div class="input-group"><label for="loadPosition">Posisi Beban (m dari A)</label> <input type="number" id="loadPosition" value="4" step="0.1" min="0">
+    </div>
+   </div>
+   <div class="section-header">
+    📊 Beban Merata - Balok Utama
+   </div>
+   <div class="input-grid">
+    <div class="input-group"><label for="distributedLoad">Intensitas Beban (kN/m)</label> <input type="number" id="distributedLoad" value="0" step="0.1" min="0">
+    </div>
+    <div class="input-group"><label for="distLoadStart">Beban Mulai (m dari A)</label> <input type="number" id="distLoadStart" value="0" step="0.1" min="0">
+    </div>
+    <div class="input-group"><label for="distLoadEnd">Beban Selesai (m dari A)</label> <input type="number" id="distLoadEnd" value="6" step="0.1" min="0">
+    </div>
+   </div>
+   <div id="overhangLoadsSection" style="display: none;">
+    <div class="section-header">
+     ⬅️ Beban Overhang Kiri
+    </div>
+    <div class="input-grid">
+     <div class="input-group"><label for="leftPointLoad">Beban Terpusat (kN)</label> <input type="number" id="leftPointLoad" value="0" step="0.1" min="0">
+     </div>
+     <div class="input-group"><label for="leftPointPos">Posisi dari ujung kiri (m)</label> <input type="number" id="leftPointPos" value="0" step="0.1" min="0">
+     </div>
+     <div class="input-group"><label for="leftDistLoad">Beban Merata (kN/m)</label> <input type="number" id="leftDistLoad" value="0" step="0.1" min="0">
+     </div>
+    </div>
+    <div class="section-header">
+     ➡️ Beban Overhang Kanan
+    </div>
+    <div class="input-grid">
+     <div class="input-group"><label for="rightPointLoad">Beban Terpusat (kN)</label> <input type="number" id="rightPointLoad" value="0" step="0.1" min="0">
+     </div>
+     <div class="input-group"><label for="rightPointPos">Posisi dari tumpuan B (m)</label> <input type="number" id="rightPointPos" value="0" step="0.1" min="0">
+     </div>
+     <div class="input-group"><label for="rightDistLoad">Beban Merata (kN/m)</label> <input type="number" id="rightDistLoad" value="0" step="0.1" min="0">
+     </div>
+    </div>
+   </div>
+   <div class="btn-container"><button class="btn-calculate" onclick="calculate()">Hitung Analisis</button> <button class="btn-reset" onclick="resetForm()">Reset</button>
+   </div>
+   <div class="beam-visual">
+    <canvas id="beamCanvas"></canvas>
+   </div>
+   <div id="resultsSection">
+    <div class="section-header">
+     📊 Hasil Perhitungan
+    </div>
+    <div class="results-grid">
+     <div class="result-card card-pink">
+      <h3>Reaksi A (RA)</h3>
+      <p class="value" id="reactionA">0 kN</p>
+     </div>
+     <div class="result-card card-blue">
+      <h3>Reaksi B (RB)</h3>
+      <p class="value" id="reactionB">0 kN</p>
+     </div>
+     <div class="result-card card-green">
+      <h3>Momen Maksimum</h3>
+      <p class="value" id="maxMoment">0 kN.m</p>
+     </div>
+     <div class="result-card card-yellow">
+      <h3>Gaya Normal</h3>
+      <p class="value" id="normalForce">0 kN</p>
+     </div>
+    </div>
+    <div class="calculations" id="calculationsDiv"></div>
+    <div class="diagram-section">
+     <div class="diagram-title">
+      📈 Diagram Gaya Lintang (Shear Force)
+     </div>
+     <div class="beam-visual">
+      <canvas id="shearCanvas"></canvas>
+     </div>
+    </div>
+    <div class="diagram-section">
+     <div class="diagram-title">
+      📉 Diagram Momen Lentur (Bending Moment)
+     </div>
+     <div class="beam-visual">
+      <canvas id="momentCanvas"></canvas>
+     </div>
+    </div>
+    <div class="diagram-section">
+     <div class="diagram-title">
+      ➡️ Diagram Gaya Normal (Normal Force)
+     </div>
+     <div class="beam-visual">
+      <canvas id="normalCanvas"></canvas>
+     </div>
+    </div>
+   </div>
+  </main>
+  <script>
+        const defaultConfig = {
+            main_title: "ANALISIS STRUKTUR BALOK",
+            subtitle: "Wulan Wahyuningsih",
+            university: "Universitas Wijayakusuma Purwokerto"
+        };
+
+        async function onConfigChange(config) {
+            document.getElementById('mainTitle').textContent = config.main_title || defaultConfig.main_title;
+            document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+            document.getElementById('university').textContent = config.university || defaultConfig.university;
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig: defaultConfig,
+                onConfigChange: onConfigChange,
+                mapToCapabilities: (config) => ({
+                    recolorables: [],
+                    borderables: [],
+                    fontEditable: undefined,
+                    fontSizeable: undefined
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["main_title", config.main_title || defaultConfig.main_title],
+                    ["subtitle", config.subtitle || defaultConfig.subtitle],
+                    ["university", config.university || defaultConfig.university]
+                ])
+            });
+        }
+
+        function toggleOverhang() {
+            const useOverhang = document.getElementById('useOverhang').value;
+            const overhangSection = document.getElementById('overhangSection');
+            const overhangLoadsSection = document.getElementById('overhangLoadsSection');
+            
+            if (useOverhang === 'yes') {
+                overhangSection.style.display = 'block';
+                overhangLoadsSection.style.display = 'block';
+            } else {
+                overhangSection.style.display = 'none';
+                overhangLoadsSection.style.display = 'none';
+                document.getElementById('overhangLeft').value = 0;
+                document.getElementById('overhangRight').value = 0;
+                document.getElementById('leftPointLoad').value = 0;
+                document.getElementById('leftPointPos').value = 0;
+                document.getElementById('leftDistLoad').value = 0;
+                document.getElementById('rightPointLoad').value = 0;
+                document.getElementById('rightPointPos').value = 0;
+                document.getElementById('rightDistLoad').value = 0;
+            }
+            drawBeam();
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+
+        function drawBeam() {
+            const canvas = document.getElementById('beamCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const length = parseFloat(document.getElementById('length').value) || 6;
+            const overhangLeft = parseFloat(document.getElementById('overhangLeft').value) || 0;
+            const overhangRight = parseFloat(document.getElementById('overhangRight').value) || 0;
+            const load = parseFloat(document.getElementById('load').value) || 0;
+            const loadPos = parseFloat(document.getElementById('loadPosition').value) || 0;
+            const distLoad = parseFloat(document.getElementById('distributedLoad').value) || 0;
+            const distStart = parseFloat(document.getElementById('distLoadStart').value) || 0;
+            const distEnd = parseFloat(document.getElementById('distLoadEnd').value) || length;
+            
+            const leftPointLoad = parseFloat(document.getElementById('leftPointLoad').value) || 0;
+            const leftPointPos = parseFloat(document.getElementById('leftPointPos').value) || 0;
+            const leftDistLoad = parseFloat(document.getElementById('leftDistLoad').value) || 0;
+            
+            const rightPointLoad = parseFloat(document.getElementById('rightPointLoad').value) || 0;
+            const rightPointPos = parseFloat(document.getElementById('rightPointPos').value) || 0;
+            const rightDistLoad = parseFloat(document.getElementById('rightDistLoad').value) || 0;
+            
+            canvas.width = 1200;
+            canvas.height = 400;
+            
+            const totalLength = overhangLeft + length + overhangRight;
+            const padding = 100;
+            const beamWidth = canvas.width - 2 * padding;
+            const beamY = 200;
+            const scale = beamWidth / totalLength;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw beam
+            ctx.strokeStyle = '#0ea5e9';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(padding, beamY);
+            ctx.lineTo(padding + beamWidth, beamY);
+            ctx.stroke();
+            
+            // Draw supports at actual positions
+            const supportAX = padding + (overhangLeft * scale);
+            const supportBX = padding + ((overhangLeft + length) * scale);
+            
+            drawSupport(ctx, supportAX, beamY, 'left');
+            drawSupport(ctx, supportBX, beamY, 'right');
+            
+            // Draw left overhang loads
+            if (overhangLeft > 0) {
+                // Left distributed load
+                if (leftDistLoad > 0) {
+                    const startX = padding;
+                    const endX = padding + (overhangLeft * scale);
+                    
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2;
+                    
+                    const numArrows = Math.max(3, Math.floor((endX - startX) / 40));
+                    for (let i = 0; i <= numArrows; i++) {
+                        const x = startX + ((endX - startX) * i / numArrows);
+                        ctx.beginPath();
+                        ctx.moveTo(x, beamY - 60);
+                        ctx.lineTo(x, beamY - 10);
+                        ctx.stroke();
+                        drawArrow(ctx, x, beamY - 10);
+                    }
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(startX, beamY - 60);
+                    ctx.lineTo(endX, beamY - 60);
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.font = 'bold 13px Arial';
+                    ctx.fillText(`q = ${leftDistLoad} kN/m`, startX + 5, beamY - 70);
+                }
+                
+                // Left point load
+                if (leftPointLoad > 0 && leftPointPos <= overhangLeft) {
+                    const loadX = padding + (leftPointPos * scale);
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(loadX, beamY - 80);
+                    ctx.lineTo(loadX, beamY - 10);
+                    ctx.stroke();
+                    drawArrow(ctx, loadX, beamY - 10);
+                    
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText(`${leftPointLoad} kN`, loadX - 25, beamY - 90);
+                }
+            }
+            
+            // Draw main beam loads
+            // Distributed load
+            if (distLoad > 0 && distEnd > distStart) {
+                const startX = padding + ((overhangLeft + distStart) * scale);
+                const endX = padding + ((overhangLeft + distEnd) * scale);
+                
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 2;
+                
+                const numArrows = Math.max(5, Math.floor((endX - startX) / 50));
+                for (let i = 0; i <= numArrows; i++) {
+                    const x = startX + ((endX - startX) * i / numArrows);
+                    ctx.beginPath();
+                    ctx.moveTo(x, beamY - 60);
+                    ctx.lineTo(x, beamY - 10);
+                    ctx.stroke();
+                    drawArrow(ctx, x, beamY - 10);
+                }
+                
+                ctx.beginPath();
+                ctx.moveTo(startX, beamY - 60);
+                ctx.lineTo(endX, beamY - 60);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#f43f5e';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText(`q = ${distLoad} kN/m`, startX + (endX - startX) / 2 - 40, beamY - 70);
+            }
+            
+            // Point load
+            if (load > 0 && loadPos <= length) {
+                const loadX = padding + ((overhangLeft + loadPos) * scale);
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(loadX, beamY - 100);
+                ctx.lineTo(loadX, beamY - 10);
+                ctx.stroke();
+                drawArrow(ctx, loadX, beamY - 10);
+                
+                ctx.fillStyle = '#f43f5e';
+                ctx.font = 'bold 16px Arial';
+                ctx.fillText(`P = ${load} kN`, loadX - 30, beamY - 110);
+            }
+            
+            // Draw right overhang loads
+            if (overhangRight > 0) {
+                // Right distributed load
+                if (rightDistLoad > 0) {
+                    const startX = supportBX;
+                    const endX = padding + beamWidth;
+                    
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2;
+                    
+                    const numArrows = Math.max(3, Math.floor((endX - startX) / 40));
+                    for (let i = 0; i <= numArrows; i++) {
+                        const x = startX + ((endX - startX) * i / numArrows);
+                        ctx.beginPath();
+                        ctx.moveTo(x, beamY - 60);
+                        ctx.lineTo(x, beamY - 10);
+                        ctx.stroke();
+                        drawArrow(ctx, x, beamY - 10);
+                    }
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(startX, beamY - 60);
+                    ctx.lineTo(endX, beamY - 60);
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.font = 'bold 13px Arial';
+                    ctx.fillText(`q = ${rightDistLoad} kN/m`, endX - 80, beamY - 70);
+                }
+                
+                // Right point load
+                if (rightPointLoad > 0 && rightPointPos <= overhangRight) {
+                    const loadX = supportBX + (rightPointPos * scale);
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(loadX, beamY - 80);
+                    ctx.lineTo(loadX, beamY - 10);
+                    ctx.stroke();
+                    drawArrow(ctx, loadX, beamY - 10);
+                    
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText(`${rightPointLoad} kN`, loadX - 25, beamY - 90);
+                }
+            }
+            
+            // Draw dimensions
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '13px Arial';
+            
+            // Left overhang dimension
+            if (overhangLeft > 0) {
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(padding, beamY + 50);
+                ctx.lineTo(supportAX, beamY + 50);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillText(`${overhangLeft} m`, padding + 5, beamY + 70);
+            }
+            
+            // Main beam dimension
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(supportAX, beamY + 50);
+            ctx.lineTo(supportBX, beamY + 50);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillText(`L = ${length} m`, supportAX + (supportBX - supportAX) / 2 - 25, beamY + 70);
+            
+            // Right overhang dimension
+            if (overhangRight > 0) {
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(supportBX, beamY + 50);
+                ctx.lineTo(padding + beamWidth, beamY + 50);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillText(`${overhangRight} m`, supportBX + 5, beamY + 70);
+            }
+            
+            // Support labels
+            ctx.fillStyle = '#0ea5e9';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('A', supportAX - 8, beamY + 100);
+            ctx.fillText('B', supportBX - 8, beamY + 100);
+        }
+        
+        function drawSupport(ctx, x, y, side) {
+            ctx.fillStyle = '#0ea5e9';
+            ctx.strokeStyle = '#0ea5e9';
+            ctx.lineWidth = 3;
+            
+            // Draw triangle
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - 20, y + 30);
+            ctx.lineTo(x + 20, y + 30);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Draw ground
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.moveTo(x - 25 + i * 10, y + 30);
+                ctx.lineTo(x - 30 + i * 10, y + 40);
+                ctx.stroke();
+            }
+            
+            // Draw roller for right support
+            if (side === 'right') {
+                ctx.beginPath();
+                ctx.arc(x, y + 20, 8, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+        }
+        
+        function drawArrow(ctx, x, y) {
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - 6, y - 10);
+            ctx.lineTo(x + 6, y - 10);
+            ctx.closePath();
+            ctx.fill();
+        }
+        
+        function calculate() {
+            // Get all input values
+            const length = parseFloat(document.getElementById('length').value);
+            const overhangLeft = parseFloat(document.getElementById('overhangLeft').value) || 0;
+            const overhangRight = parseFloat(document.getElementById('overhangRight').value) || 0;
+            const load = parseFloat(document.getElementById('load').value) || 0;
+            const loadPos = parseFloat(document.getElementById('loadPosition').value) || 0;
+            const distLoad = parseFloat(document.getElementById('distributedLoad').value) || 0;
+            const distStart = parseFloat(document.getElementById('distLoadStart').value) || 0;
+            const distEnd = parseFloat(document.getElementById('distLoadEnd').value) || length;
+            
+            const leftPointLoad = parseFloat(document.getElementById('leftPointLoad').value) || 0;
+            const leftPointPos = parseFloat(document.getElementById('leftPointPos').value) || 0;
+            const leftDistLoad = parseFloat(document.getElementById('leftDistLoad').value) || 0;
+            
+            const rightPointLoad = parseFloat(document.getElementById('rightPointLoad').value) || 0;
+            const rightPointPos = parseFloat(document.getElementById('rightPointPos').value) || 0;
+            const rightDistLoad = parseFloat(document.getElementById('rightDistLoad').value) || 0;
+            
+            // Validation
+            if (loadPos > length) {
+                showNotification('Posisi beban tidak boleh melebihi panjang balok utama!');
+                return;
+            }
+            
+            if (leftPointPos > overhangLeft) {
+                showNotification('Posisi beban overhang kiri melebihi panjang overhang!');
+                return;
+            }
+            
+            if (rightPointPos > overhangRight) {
+                showNotification('Posisi beban overhang kanan melebihi panjang overhang!');
+                return;
+            }
+            
+            // Calculate distributed loads
+            const distLength = distEnd - distStart;
+            const totalDistLoad = distLoad * distLength;
+            const distCenter = distStart + distLength / 2;
+            
+            const totalLeftDistLoad = leftDistLoad * overhangLeft;
+            const leftDistCenter = overhangLeft / 2;
+            
+            const totalRightDistLoad = rightDistLoad * overhangRight;
+            const rightDistCenter = overhangRight / 2;
+            
+            // Calculate reactions using moment equilibrium
+            // Moment about A
+            let momentAboutA = 0;
+            
+            // Main beam loads (measured from A)
+            if (load > 0) {
+                momentAboutA += load * loadPos;
+            }
+            if (totalDistLoad > 0) {
+                momentAboutA += totalDistLoad * distCenter;
+            }
+            
+            // Left overhang loads (negative distance from A)
+            if (leftPointLoad > 0) {
+                momentAboutA -= leftPointLoad * (overhangLeft - leftPointPos);
+            }
+            if (totalLeftDistLoad > 0) {
+                momentAboutA -= totalLeftDistLoad * leftDistCenter;
+            }
+            
+            // Right overhang loads (positive distance from A)
+            if (rightPointLoad > 0) {
+                momentAboutA += rightPointLoad * (length + rightPointPos);
+            }
+            if (totalRightDistLoad > 0) {
+                momentAboutA += totalRightDistLoad * (length + rightDistCenter);
+            }
+            
+            const RB = momentAboutA / length;
+            
+            // Calculate RA from vertical equilibrium
+            const totalLoad = load + totalDistLoad + leftPointLoad + totalLeftDistLoad + rightPointLoad + totalRightDistLoad;
+            const RA = totalLoad - RB;
+            
+            // Display results
+            document.getElementById('reactionA').textContent = RA.toFixed(2) + ' kN';
+            document.getElementById('reactionB').textContent = RB.toFixed(2) + ' kN';
+            
+            // Calculate max moment
+            const totalLength = overhangLeft + length + overhangRight;
+            let maxMoment = 0;
+            let minMoment = 0;
+            
+            for (let i = 0; i <= 200; i++) {
+                const x = (i / 200) * totalLength;
+                let moment = 0;
+                
+                // Position relative to A
+                const xFromA = x - overhangLeft;
+                
+                if (xFromA < 0) {
+                    // Left overhang region
+                    const xFromLeft = x;
+                    
+                    if (leftPointLoad > 0 && xFromLeft >= leftPointPos) {
+                        moment -= leftPointLoad * (xFromLeft - leftPointPos);
+                    }
+                    
+                    if (leftDistLoad > 0) {
+                        moment -= leftDistLoad * xFromLeft * xFromLeft / 2;
+                    }
+                } else if (xFromA >= 0 && xFromA <= length) {
+                    // Main beam region
+                    moment = RA * xFromA;
+                    
+                    // Left overhang effects
+                    if (leftPointLoad > 0) {
+                        moment -= leftPointLoad * (overhangLeft - leftPointPos + xFromA);
+                    }
+                    if (totalLeftDistLoad > 0) {
+                        moment -= totalLeftDistLoad * (leftDistCenter + xFromA);
+                    }
+                    
+                    // Main beam loads
+                    if (xFromA > distStart && xFromA <= distEnd) {
+                        const distX = xFromA - distStart;
+                        moment -= distLoad * distX * distX / 2;
+                    } else if (xFromA > distEnd) {
+                        moment -= distLoad * distLength * (xFromA - distStart - distLength / 2);
+                    }
+                    
+                    if (xFromA >= loadPos && load > 0) {
+                        moment -= load * (xFromA - loadPos);
+                    }
+                } else {
+                    // Right overhang region
+                    const xFromB = xFromA - length;
+                    
+                    moment = -RB * xFromB;
+                    
+                    if (rightPointLoad > 0 && xFromB >= rightPointPos) {
+                        moment -= rightPointLoad * (xFromB - rightPointPos);
+                    }
+                    
+                    if (rightDistLoad > 0) {
+                        moment -= rightDistLoad * xFromB * xFromB / 2;
+                    }
+                }
+                
+                if (moment > maxMoment) maxMoment = moment;
+                if (moment < minMoment) minMoment = moment;
+            }
+            
+            const displayMoment = Math.max(Math.abs(maxMoment), Math.abs(minMoment));
+            document.getElementById('maxMoment').textContent = displayMoment.toFixed(2) + ' kN.m';
+            document.getElementById('normalForce').textContent = '0.00 kN';
+            
+            // Show calculations
+            showCalculations(length, overhangLeft, overhangRight, load, loadPos, distLoad, distStart, distEnd, 
+                            leftPointLoad, leftPointPos, leftDistLoad, rightPointLoad, rightPointPos, rightDistLoad,
+                            RA, RB, totalDistLoad, distCenter, totalLeftDistLoad, totalRightDistLoad, totalLoad);
+            
+            // Draw diagrams
+            drawShearDiagram(length, overhangLeft, overhangRight, load, loadPos, distLoad, distStart, distEnd,
+                           leftPointLoad, leftPointPos, leftDistLoad, rightPointLoad, rightPointPos, rightDistLoad, RA, RB);
+            drawMomentDiagram(length, overhangLeft, overhangRight, load, loadPos, distLoad, distStart, distEnd,
+                            leftPointLoad, leftPointPos, leftDistLoad, rightPointLoad, rightPointPos, rightDistLoad, RA, RB);
+            drawNormalDiagram();
+            
+            // Show motivational message
+            const motivations = [
+                "🎉 Luar biasa! Kamu berhasil menyelesaikan analisis struktur! Terus semangat belajar!",
+                "💪 Keren sekali! Satu soal lagi terselesaikan! Kamu pasti bisa menguasai Analisis Struktur!",
+                "🌟 Hebat! Perhitunganmu sudah tepat! Semakin banyak latihan, semakin mahir kamu!",
+                "✨ Mantap! Diagram-diagram sudah tergambar sempurna! Sukses selalu untuk kuliahmu!",
+                "🚀 Sempurna! Kamu sudah paham konsepnya! Teruskan semangat belajarnya!",
+                "🎓 Bagus sekali! Analisis struktur memang menantang, tapi kamu berhasil! Keep going!",
+                "⭐ Excellent! Langkah demi langkah, kamu semakin dekat dengan pemahaman sempurna!",
+                "🏆 Amazing! Setiap soal yang diselesaikan adalah kemajuan! Terus berlatih!",
+                "💡 Brillian! Kamu sudah memahami konsep keseimbangan dengan baik! Lanjutkan!",
+                "🔥 Wow! Perhitungan reaksi dan diagram sudah benar! Kamu memang berbakat!",
+                "🎯 Tepat sasaran! Momen dan gaya lintang terhitung sempurna! Good job!",
+                "📚 Luar biasa! Teori sudah dipahami dan dipraktekkan dengan baik! Semangat terus!",
+                "🌈 Kerja bagus! Satu langkah lebih dekat menuju A di mata kuliah ini!",
+                "⚡ Fantastic! Kamu sudah menguasai analisis balok sederhana! Next level awaits!",
+                "🎪 Bravo! Diagram SFD dan BMD mu sudah perfect! Terus eksplorasi soal lain!"
+            ];
+            
+            const randomMsg = motivations[Math.floor(Math.random() * motivations.length)];
+            const motivationBox = document.createElement('div');
+            motivationBox.className = 'motivation-box';
+            motivationBox.innerHTML = `<p>${randomMsg}</p>`;
+            
+            const resultsSection = document.getElementById('resultsSection');
+            const oldBox = resultsSection.querySelector('.motivation-box');
+            if (oldBox) oldBox.remove();
+            
+            const sectionHeader = resultsSection.querySelector('.section-header');
+            sectionHeader.after(motivationBox);
+            
+            // Show results section
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // Scroll to results
+            setTimeout(() => {
+                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+        
+        function showCalculations(L, ovL, ovR, P, a, q, distStart, distEnd, 
+                                 leftP, leftPPos, leftQ, rightP, rightPPos, rightQ,
+                                 RA, RB, totalQ, distCenter, totalLeftQ, totalRightQ, totalBeban) {
+            const div = document.getElementById('calculationsDiv');
+            const distLength = distEnd - distStart;
+            
+            let html = '<h3 style="color: #0ea5e9; margin-bottom: 20px; font-size: 1.5em;">📝 LANGKAH PERHITUNGAN LENGKAP</h3>';
+            
+            html += `
+                <div class="calc-step">
+                    <h4>LANGKAH 1: IDENTIFIKASI DATA DAN SISTEM STRUKTUR</h4>
+                    <p><strong>Dimensi Balok:</strong></p>
+                    <p>• Panjang balok utama (L) = ${L.toFixed(2)} m</p>`;
+            
+            if (ovL > 0) {
+                html += `<p>• Panjang overhang kiri = ${ovL.toFixed(2)} m</p>`;
+            }
+            if (ovR > 0) {
+                html += `<p>• Panjang overhang kanan = ${ovR.toFixed(2)} m</p>`;
+            }
+            
+            html += `<p>• Panjang total balok = ${(ovL + L + ovR).toFixed(2)} m</p>
+                    
+                    <p style="margin-top: 15px;"><strong>Beban Balok Utama:</strong></p>`;
+            
+            if (P > 0) {
+                html += `<p>• Beban terpusat (P) = ${P.toFixed(2)} kN pada jarak ${a.toFixed(2)} m dari tumpuan A</p>`;
+            }
+            
+            if (q > 0) {
+                html += `<p>• Beban merata (q) = ${q.toFixed(2)} kN/m</p>
+                    <p>• Mulai dari x = ${distStart.toFixed(2)} m, selesai di x = ${distEnd.toFixed(2)} m</p>
+                    <p>• Panjang beban merata = ${distLength.toFixed(2)} m</p>
+                    <p>• Total beban merata (W) = ${totalQ.toFixed(2)} kN</p>`;
+            }
+            
+            if (leftP > 0 || leftQ > 0) {
+                html += `<p style="margin-top: 15px;"><strong>Beban Overhang Kiri:</strong></p>`;
+                if (leftP > 0) {
+                    html += `<p>• Beban terpusat = ${leftP.toFixed(2)} kN pada jarak ${leftPPos.toFixed(2)} m dari ujung kiri</p>`;
+                }
+                if (leftQ > 0) {
+                    html += `<p>• Beban merata = ${leftQ.toFixed(2)} kN/m (total = ${totalLeftQ.toFixed(2)} kN)</p>`;
+                }
+            }
+            
+            if (rightP > 0 || rightQ > 0) {
+                html += `<p style="margin-top: 15px;"><strong>Beban Overhang Kanan:</strong></p>`;
+                if (rightP > 0) {
+                    html += `<p>• Beban terpusat = ${rightP.toFixed(2)} kN pada jarak ${rightPPos.toFixed(2)} m dari tumpuan B</p>`;
+                }
+                if (rightQ > 0) {
+                    html += `<p>• Beban merata = ${rightQ.toFixed(2)} kN/m (total = ${totalRightQ.toFixed(2)} kN)</p>`;
+                }
+            }
+            
+            html += `<p style="margin-top: 15px;"><strong>Tumpuan:</strong></p>
+                    <p>• Tumpuan A (kiri) = Sendi → reaksi vertikal RA</p>
+                    <p>• Tumpuan B (kanan) = Rol → reaksi vertikal RB</p>
+                    
+                    <div class="info-box">
+                    💡 <strong>Catatan Penting tentang Overhang (Kantilever):</strong><br>
+                    Overhang adalah bagian balok yang menonjol keluar dari tumpuan. Beban pada overhang menciptakan momen yang berlawanan dengan beban di balok utama, sehingga dapat mengurangi atau bahkan membalikkan reaksi tumpuan.
+                    </div>
+                </div>
+            `;
+            
+            html += `
+                <div class="calc-step">
+                    <h4>LANGKAH 2: PERSAMAAN KESEIMBANGAN STATIS</h4>
+                    <p><strong>Tiga persamaan keseimbangan:</strong></p>
+                    <div class="formula">ΣFx = 0 (keseimbangan gaya horizontal)</div>
+                    <div class="formula">ΣFy = 0 (keseimbangan gaya vertikal)</div>
+                    <div class="formula">ΣM = 0 (keseimbangan momen)</div>
+                    
+                    <p style="margin-top: 10px;"><strong>Konvensi tanda:</strong></p>
+                    <p>• Gaya ke atas (+), gaya ke bawah (-)</p>
+                    <p>• Momen berlawanan arah jarum jam (+), searah jarum jam (-)</p>
+                </div>
+            `;
+            
+            // Calculate moment contributions
+            let momentFromP = P > 0 ? P * a : 0;
+            let momentFromQ = totalQ > 0 ? totalQ * distCenter : 0;
+            let momentFromLeftP = leftP > 0 ? leftP * (ovL - leftPPos) : 0;
+            let momentFromLeftQ = totalLeftQ > 0 ? totalLeftQ * (ovL / 2) : 0;
+            let momentFromRightP = rightP > 0 ? rightP * (L + rightPPos) : 0;
+            let momentFromRightQ = totalRightQ > 0 ? totalRightQ * (L + ovR / 2) : 0;
+            
+            let totalMomentAboutA = momentFromP + momentFromQ - momentFromLeftP - momentFromLeftQ + momentFromRightP + momentFromRightQ;
+            
+            html += `
+                <div class="calc-step">
+                    <h4>LANGKAH 3: MENGHITUNG REAKSI TUMPUAN</h4>
+                    
+                    <p><strong>A. Dari ΣMA = 0 (Momen terhadap titik A):</strong></p>
+                    <p>Dengan mengambil momen terhadap A, reaksi RA tidak menghasilkan momen.</p>
+                    
+                    <p style="margin-top: 10px;">Momen dari beban (searah jarum jam = negatif):</p>`;
+            
+            if (P > 0) {
+                html += `<p>• Momen dari P = ${P.toFixed(2)} × ${a.toFixed(2)} = ${momentFromP.toFixed(2)} kN.m</p>`;
+            }
+            if (totalQ > 0) {
+                html += `<p>• Momen dari beban merata = ${totalQ.toFixed(2)} × ${distCenter.toFixed(2)} = ${momentFromQ.toFixed(2)} kN.m</p>`;
+            }
+            if (leftP > 0) {
+                html += `<p>• Momen dari beban kiri = ${leftP.toFixed(2)} × ${(ovL - leftPPos).toFixed(2)} = ${momentFromLeftP.toFixed(2)} kN.m (negatif, karena ke kiri dari A)</p>`;
+            }
+            if (totalLeftQ > 0) {
+                html += `<p>• Momen dari beban merata kiri = ${totalLeftQ.toFixed(2)} × ${(ovL / 2).toFixed(2)} = ${momentFromLeftQ.toFixed(2)} kN.m (negatif)</p>`;
+            }
+            if (rightP > 0) {
+                html += `<p>• Momen dari beban kanan = ${rightP.toFixed(2)} × ${(L + rightPPos).toFixed(2)} = ${momentFromRightP.toFixed(2)} kN.m</p>`;
+            }
+            if (totalRightQ > 0) {
+                html += `<p>• Momen dari beban merata kanan = ${totalRightQ.toFixed(2)} × ${(L + ovR / 2).toFixed(2)} = ${momentFromRightQ.toFixed(2)} kN.m</p>`;
+            }
+            
+            html += `<p style="margin-top: 10px;">Momen dari RB (berlawanan arah jarum jam = positif):</p>
+                    <p>• Momen dari RB = RB × ${L.toFixed(2)}</p>
+                    
+                    <div class="formula" style="margin-top: 10px;">ΣMA = 0</div>
+                    <div class="formula">RB × ${L.toFixed(2)} = ${totalMomentAboutA.toFixed(3)}</div>
+                    <div class="formula">RB = ${totalMomentAboutA.toFixed(3)} / ${L.toFixed(2)} = ${RB.toFixed(3)} kN</div>
+                    <p style="color: #10b981; font-weight: bold;">✓ RB = ${RB.toFixed(2)} kN ${RB >= 0 ? '↑' : '↓'}</p>
+                    
+                    <p style="margin-top: 20px;"><strong>B. Dari ΣFy = 0 (Keseimbangan vertikal):</strong></p>
+                    <div class="formula">RA + RB = Total beban</div>
+                    <div class="formula">RA = ${totalBeban.toFixed(2)} - ${RB.toFixed(2)}</div>
+                    <div class="formula">RA = ${RA.toFixed(3)} kN</div>
+                    <p style="color: #10b981; font-weight: bold;">✓ RA = ${RA.toFixed(2)} kN ${RA >= 0 ? '↑' : '↓'}</p>`;
+            
+            if (RA < 0 || RB < 0) {
+                html += `<div class="info-box" style="background: #7f1d1d; border-color: #991b1b; color: #fecaca;">
+                    ⚠️ <strong>Perhatian:</strong> Salah satu reaksi bernilai negatif! Ini berarti gaya reaksi bekerja ke bawah, bukan ke atas. Hal ini bisa terjadi pada struktur dengan overhang jika beban pada overhang sangat besar.
+                    </div>`;
+            }
+            
+            html += `</div>`;
+            
+            let checkSum = RA + RB - totalBeban;
+            
+            html += `
+                <div class="calc-step">
+                    <h4>LANGKAH 4: KONTROL PERHITUNGAN</h4>
+                    <p><strong>Pemeriksaan ΣFy = 0:</strong></p>
+                    <div class="formula">ΣFy = RA + RB - Total Beban</div>
+                    <div class="formula">ΣFy = ${RA.toFixed(2)} + ${RB.toFixed(2)} - ${totalBeban.toFixed(2)}</div>
+                    <div class="formula">ΣFy = ${checkSum.toFixed(6)} ≈ 0</div>
+                    <p style="color: #10b981; font-weight: bold;">✓ Perhitungan reaksi tumpuan sudah benar!</p>
+                </div>
+            `;
+            
+            // DIAGRAM GAYA LINTANG
+            html += `
+                <div class="calc-step">
+                    <h4>LANGKAH 5: MENGGAMBAR DIAGRAM GAYA LINTANG (SFD)</h4>
+                    <p><strong>A. Konsep Dasar Gaya Lintang:</strong></p>
+                    <p>Gaya lintang (V) adalah resultan gaya vertikal yang bekerja di satu sisi penampang balok.</p>
+                    
+                    <p style="margin-top: 10px;"><strong>Aturan tanda gaya lintang:</strong></p>
+                    <p>• <strong>Positif (+)</strong>: Jika gaya-gaya di sebelah kiri potongan mengangkat balok ke atas</p>
+                    <p>• <strong>Negatif (-)</strong>: Jika gaya-gaya di sebelah kiri potongan mendorong balok ke bawah</p>
+                    
+                    <div class="info-box">
+                    💡 <strong>Hubungan Beban dengan Gaya Lintang:</strong><br>
+                    • Tidak ada beban → V konstan (garis horizontal)<br>
+                    • Beban terpusat P → Loncatan vertikal sebesar P<br>
+                    • Beban merata q → V miring dengan kemiringan = -q (turun)<br>
+                    • Reaksi tumpuan → Loncatan ke atas sebesar reaksi
+                    </div>
+                    
+                    <p style="margin-top: 15px;"><strong>B. Perhitungan Gaya Lintang di Titik-Titik Kritis:</strong></p>
+                    <p>Metode: Potong balok di lokasi yang ditinjau, hitung resultan gaya vertikal di sebelah kiri potongan.</p>
+            `;
+            
+            // Calculate shear values
+            if (ovL > 0) {
+                html += `<p style="margin-top: 10px;"><strong>Zona 1: Overhang Kiri</strong></p>`;
+                html += `<p>• Di ujung kiri (x = 0):</p>`;
+                html += `<div class="formula">V = 0 kN (ujung bebas, tidak ada gaya)</div>`;
+                
+                if (leftQ > 0) {
+                    html += `<p>• Sesaat sebelum tumpuan A:</p>`;
+                    html += `<div class="formula">V = -q × panjang = -${leftQ.toFixed(2)} × ${ovL.toFixed(2)} = ${(-leftQ * ovL).toFixed(2)} kN</div>`;
+                    html += `<p style="font-size: 0.9em; color: #94a3b8;">Negatif karena beban merata menarik balok ke bawah</p>`;
+                }
+                
+                if (leftP > 0) {
+                    const vBefore = leftPPos > 0 ? (-leftQ * leftPPos) : 0;
+                    const vAfter = vBefore - leftP;
+                    html += `<p>• Di beban terpusat (x = ${leftPPos.toFixed(2)} m):</p>`;
+                    html += `<div class="formula">Sebelum beban: V = ${vBefore.toFixed(2)} kN</div>`;
+                    html += `<div class="formula">Setelah beban: V = ${vBefore.toFixed(2)} - ${leftP.toFixed(2)} = ${vAfter.toFixed(2)} kN</div>`;
+                    html += `<p style="font-size: 0.9em; color: #94a3b8;">Terjadi loncatan turun sebesar beban terpusat</p>`;
+                }
+            }
+            
+            html += `<p style="margin-top: 10px;"><strong>Zona ${ovL > 0 ? '2' : '1'}: Balok Utama (0 sampai ${L.toFixed(2)} m dari A)</strong></p>`;
+            
+            let vAtALeft = 0;
+            if (ovL > 0) {
+                vAtALeft = -(leftQ * ovL);
+                if (leftP > 0) vAtALeft -= leftP;
+            }
+            
+            html += `<p>• Tepat sebelum tumpuan A (x = 0<sup>-</sup>):</p>`;
+            if (ovL > 0) {
+                html += `<div class="formula">V = ${vAtALeft.toFixed(2)} kN</div>`;
+            } else {
+                html += `<div class="formula">V = 0 kN (ujung bebas)</div>`;
+            }
+            
+            let vAtARight = vAtALeft + RA;
+            html += `<p>• Tepat setelah tumpuan A (x = 0<sup>+</sup>):</p>`;
+            html += `<div class="formula">V = ${vAtALeft.toFixed(2)} + RA = ${vAtALeft.toFixed(2)} + ${RA.toFixed(2)} = ${vAtARight.toFixed(2)} kN</div>`;
+            html += `<p style="font-size: 0.9em; color: #94a3b8;">Loncatan ke atas sebesar reaksi RA</p>`;
+            
+            if (P > 0) {
+                let vBeforeP = vAtARight;
+                if (q > 0 && a > distStart) {
+                    const distToP = Math.min(a, distEnd) - distStart;
+                    vBeforeP -= q * distToP;
+                }
+                const vAfterP = vBeforeP - P;
+                
+                html += `<p>• Di beban terpusat P (x = ${a.toFixed(2)} m):</p>`;
+                html += `<div class="formula">Sebelum P: V = ${vBeforeP.toFixed(2)} kN</div>`;
+                html += `<div class="formula">Setelah P: V = ${vBeforeP.toFixed(2)} - ${P.toFixed(2)} = ${vAfterP.toFixed(2)} kN</div>`;
+            }
+            
+            let vAtBLeft = vAtARight;
+            if (q > 0) {
+                vAtBLeft -= q * distLength;
+            }
+            if (P > 0) {
+                vAtBLeft -= P;
+            }
+            
+            html += `<p>• Tepat sebelum tumpuan B (x = ${L.toFixed(2)}<sup>-</sup>):</p>`;
+            html += `<div class="formula">V = ${vAtBLeft.toFixed(2)} kN</div>`;
+            
+            const vAtBRight = vAtBLeft - RB;
+            html += `<p>• Tepat setelah tumpuan B (x = ${L.toFixed(2)}<sup>+</sup>):</p>`;
+            html += `<div class="formula">V = ${vAtBLeft.toFixed(2)} - RB = ${vAtBLeft.toFixed(2)} - ${RB.toFixed(2)} = ${vAtBRight.toFixed(2)} kN</div>`;
+            
+            if (ovR > 0) {
+                html += `<p style="margin-top: 10px;"><strong>Zona ${ovL > 0 ? '3' : '2'}: Overhang Kanan</strong></p>`;
+                html += `<p>• Di ujung kanan:</p>`;
+                html += `<div class="formula">V = 0 kN (ujung bebas)</div>`;
+            }
+            
+            html += `
+                    <p style="margin-top: 15px;"><strong>C. Cara Menggambar SFD:</strong></p>
+                    <p>1. Mulai dari V = 0 di ujung kiri (jika ujung bebas)</p>
+                    <p>2. Gambar garis horizontal sampai bertemu beban/reaksi</p>
+                    <p>3. Di reaksi tumpuan: loncatan ke atas sebesar reaksi</p>
+                    <p>4. Di beban terpusat: loncatan ke bawah sebesar beban</p>
+                    <p>5. Di area beban merata: gambar garis miring turun dengan slope = -q</p>
+                    <p>6. Harus kembali ke V = 0 di ujung kanan (jika ujung bebas)</p>
+                    
+                    <div class="info-box">
+                    ✓ <strong>Kontrol:</strong> Gaya lintang harus = 0 di setiap ujung bebas
+                    </div>
+                </div>
+            `;
+            
+            // DIAGRAM MOMEN LENTUR
+            html += `
+                <div class="calc-step">
+                    <h4>LANGKAH 6: MENGGAMBAR DIAGRAM MOMEN LENTUR (BMD)</h4>
+                    <p><strong>A. Konsep Dasar Momen Lentur:</strong></p>
+                    <p>Momen lentur (M) adalah momen yang menyebabkan balok melengkung di suatu penampang.</p>
+                    
+                    <p style="margin-top: 10px;"><strong>Aturan tanda momen:</strong></p>
+                    <p>• <strong>Positif (+)</strong>: Balok melengkung cembung ke bawah (⌣) - serat bawah tertarik</p>
+                    <p>• <strong>Negatif (-)</strong>: Balok melengkung cekung ke bawah (⌢) - serat atas tertarik</p>
+                    
+                    <div class="info-box">
+                    💡 <strong>Hubungan Gaya Lintang dengan Momen:</strong><br>
+                    • dM/dx = V (kemiringan kurva momen = gaya lintang)<br>
+                    • V = 0 → M maksimum/minimum (titik ekstrem)<br>
+                    • V positif → M naik (kurva menanjak)<br>
+                    • V negatif → M turun (kurva menurun)<br>
+                    • Beban merata → Diagram momen berbentuk parabola
+                    </div>
+                    
+                    <p style="margin-top: 15px;"><strong>B. Perhitungan Momen di Titik-Titik Kritis:</strong></p>
+                    <p>Metode: Potong di lokasi yang ditinjau, hitung momen dari semua gaya di sebelah kiri potongan terhadap titik potongan.</p>
+            `;
+            
+            // Calculate moment values
+            if (ovL > 0) {
+                html += `<p style="margin-top: 10px;"><strong>Zona 1: Overhang Kiri</strong></p>`;
+                html += `<p>• Di ujung kiri (x = 0):</p>`;
+                html += `<div class="formula">M = 0 kN.m (ujung bebas, tidak ada momen)</div>`;
+                
+                if (leftP > 0 && leftPPos > 0) {
+                    let mAtP = 0;
+                    if (leftQ > 0) {
+                        mAtP = -(leftQ * leftPPos * leftPPos / 2);
+                        html += `<p>• Di beban P (x = ${leftPPos.toFixed(2)} m):</p>`;
+                        html += `<div class="formula">M = -q × x²/2 = -${leftQ.toFixed(2)} × ${leftPPos.toFixed(2)}²/2 = ${mAtP.toFixed(2)} kN.m</div>`;
+                    }
+                }
+                
+                let mAtA = 0;
+                if (leftQ > 0) {
+                    mAtA -= leftQ * ovL * ovL / 2;
+                }
+                if (leftP > 0) {
+                    mAtA -= leftP * (ovL - leftPPos);
+                }
+                
+                html += `<p>• Di tumpuan A (x = ${ovL.toFixed(2)} m):</p>`;
+                html += `<div class="formula">M = `;
+                if (leftQ > 0) {
+                    html += `-${leftQ.toFixed(2)} × ${ovL.toFixed(2)}²/2`;
+                }
+                if (leftP > 0) {
+                    html += ` - ${leftP.toFixed(2)} × ${(ovL - leftPPos).toFixed(2)}`;
+                }
+                html += ` = ${mAtA.toFixed(2)} kN.m</div>`;
+                html += `<p style="font-size: 0.9em; color: #94a3b8;">Momen negatif di tumpuan A akibat overhang</p>`;
+            }
+            
+            html += `<p style="margin-top: 10px;"><strong>Zona ${ovL > 0 ? '2' : '1'}: Balok Utama</strong></p>`;
+            
+            const mAtA = ovL > 0 ? (-(leftQ * ovL * ovL / 2) - (leftP > 0 ? leftP * (ovL - leftPPos) : 0)) : 0;
+            html += `<p>• Di tumpuan A (x = 0 dari A):</p>`;
+            html += `<div class="formula">M = ${mAtA.toFixed(2)} kN.m</div>`;
+            
+            // Find max moment location
+            let maxMomLocation = 0;
+            let maxMomValue = 0;
+            let foundZeroShear = false;
+            
+            for (let i = 0; i <= 200; i++) {
+                const x = (i / 200) * L;
+                let v = RA;
+                
+                if (q > 0 && x > distStart) {
+                    v -= q * (Math.min(x, distEnd) - distStart);
+                }
+                if (P > 0 && x > a) {
+                    v -= P;
+                }
+                
+                if (!foundZeroShear && (Math.abs(v) < 0.01 || (i > 0 && v < 0))) {
+                    maxMomLocation = x;
+                    
+                    // Calculate moment at this location
+                    let m = RA * x;
+                    if (q > 0 && x > distStart) {
+                        const distToX = Math.min(x, distEnd) - distStart;
+                        m -= q * distToX * distToX / 2;
+                    }
+                    if (P > 0 && x > a) {
+                        m -= P * (x - a);
+                    }
+                    maxMomValue = m;
+                    foundZeroShear = true;
+                    break;
+                }
+            }
+            
+            if (foundZeroShear && maxMomLocation > 0.01) {
+                html += `<p>• Di x = ${maxMomLocation.toFixed(2)} m (lokasi V = 0, momen maksimum):</p>`;
+                html += `<div class="formula">M = RA × x`;
+                if (q > 0 && maxMomLocation > distStart) {
+                    html += ` - q × d²/2`;
+                }
+                html += ` = ${maxMomValue.toFixed(2)} kN.m</div>`;
+                html += `<p style="font-size: 0.9em; color: #94a3b8;">Momen maksimum terjadi di lokasi gaya lintang = 0</p>`;
+            }
+            
+            if (P > 0) {
+                let mAtP = RA * a;
+                if (q > 0 && a > distStart) {
+                    const distToP = Math.min(a, distEnd) - distStart;
+                    mAtP -= q * distToP * distToP / 2;
+                }
+                html += `<p>• Di beban P (x = ${a.toFixed(2)} m):</p>`;
+                html += `<div class="formula">M = ${mAtP.toFixed(2)} kN.m</div>`;
+            }
+            
+            let mAtB = RA * L;
+            if (q > 0) {
+                mAtB -= q * distLength * (L - distStart - distLength / 2);
+            }
+            if (P > 0) {
+                mAtB -= P * (L - a);
+            }
+            
+            html += `<p>• Di tumpuan B (x = ${L.toFixed(2)} m):</p>`;
+            html += `<div class="formula">M = ${mAtB.toFixed(2)} kN.m</div>`;
+            
+            if (ovR > 0) {
+                html += `<p style="margin-top: 10px;"><strong>Zona ${ovL > 0 ? '3' : '2'}: Overhang Kanan</strong></p>`;
+                html += `<p>• Di ujung kanan:</p>`;
+                html += `<div class="formula">M = 0 kN.m (ujung bebas)</div>`;
+            }
+            
+            html += `
+                    <p style="margin-top: 15px;"><strong>C. Cara Menggambar BMD:</strong></p>
+                    <p>1. Momen = 0 di ujung bebas dan di tumpuan rol</p>
+                    <p>2. Hitung momen di titik-titik kritis (di bawah beban, di tumpuan)</p>
+                    <p>3. Kurva naik jika V positif, turun jika V negatif</p>
+                    <p>4. Di area beban merata: bentuk parabola</p>
+                    <p>5. Di area tanpa beban merata: bentuk linear (garis lurus)</p>
+                    <p>6. Momen maksimum berada di lokasi V = 0</p>
+                    <p>7. Gambar di atas garis dasar = momen positif, di bawah = momen negatif</p>
+                    
+                    <div class="info-box">
+                    ✓ <strong>Kontrol:</strong> Momen harus = 0 di setiap ujung bebas dan tumpuan rol
+                    </div>
+                </div>
+            `;
+            
+            // DIAGRAM GAYA NORMAL
+            html += `
+                <div class="calc-step">
+                    <h4>LANGKAH 7: MENGGAMBAR DIAGRAM GAYA NORMAL (NFD)</h4>
+                    <p><strong>A. Konsep Dasar Gaya Normal:</strong></p>
+                    <p>Gaya normal (N) adalah gaya yang bekerja tegak lurus penampang, searah sumbu longitudinal balok.</p>
+                    
+                    <p style="margin-top: 10px;"><strong>Aturan tanda gaya normal:</strong></p>
+                    <p>• <strong>Positif (+)</strong>: Tarik (tension) - balok ditarik</p>
+                    <p>• <strong>Negatif (-)</strong>: Tekan (compression) - balok ditekan</p>
+                    
+                    <p style="margin-top: 15px;"><strong>B. Untuk Kasus Ini:</strong></p>
+                    <p>Balok horizontal dengan beban vertikal murni:</p>
+                    <div class="formula">N = 0 kN di seluruh balok</div>
+                    
+                    <p style="margin-top: 10px;"><strong>Penjelasan:</strong></p>
+                    <p>• Semua beban bekerja vertikal (tegak lurus sumbu balok)</p>
+                    <p>• Tidak ada komponen gaya yang bekerja horizontal (searah sumbu balok)</p>
+                    <p>• Oleh karena itu, tidak ada gaya tarik maupun tekan pada arah aksial balok</p>
+                    
+                    <p style="margin-top: 10px;"><strong>Gaya normal akan muncul jika:</strong></p>
+                    <p>• Ada beban horizontal (beban aksial)</p>
+                    <p>• Balok dalam posisi miring</p>
+                    <p>• Ada komponen gaya yang searah sumbu balok</p>
+                    <p>• Ada gaya tarik atau tekan pada ujung balok</p>
+                    
+                    <div class="info-box">
+                    💡 <strong>Catatan:</strong> Pada struktur balok horizontal dengan pembebanan vertikal murni seperti pada soal ini, diagram gaya normal berupa garis horizontal di N = 0.
+                    </div>
+                </div>
+            `;
+            
+            // SUMMARY
+            html += `
+                <div class="calc-step">
+                    <h4>📚 RINGKASAN LENGKAP METODE PENGGAMBARAN DIAGRAM</h4>
+                    
+                    <p><strong>1. DIAGRAM GAYA LINTANG (SFD - Shear Force Diagram):</strong></p>
+                    <p><strong>Langkah-langkah:</strong></p>
+                    <p>a. Mulai dari ujung kiri (V = 0 jika ujung bebas)</p>
+                    <p>b. Gambar horizontal sampai bertemu reaksi/beban</p>
+                    <p>c. Di reaksi ke atas → loncatan ke atas (+ reaksi)</p>
+                    <p>d. Di beban ke bawah → loncatan ke bawah (- beban)</p>
+                    <p>e. Di area beban merata → garis miring turun (slope = -q)</p>
+                    <p>f. Harus kembali ke V = 0 di ujung kanan (jika ujung bebas)</p>
+                    
+                    <p style="margin-top: 15px;"><strong>2. DIAGRAM MOMEN LENTUR (BMD - Bending Moment Diagram):</strong></p>
+                    <p><strong>Langkah-langkah:</strong></p>
+                    <p>a. M = 0 di ujung bebas dan tumpuan rol</p>
+                    <p>b. Hitung momen di titik-titik kritis (tumpuan, beban)</p>
+                    <p>c. V positif → kurva momen naik</p>
+                    <p>d. V negatif → kurva momen turun</p>
+                    <p>e. V = 0 → momen maksimum/minimum</p>
+                    <p>f. Area beban merata → kurva parabola</p>
+                    <p>g. Area tanpa beban merata → kurva linear</p>
+                    <p>h. Gambar ke atas untuk (+), ke bawah untuk (-)</p>
+                    
+                    <p style="margin-top: 15px;"><strong>3. DIAGRAM GAYA NORMAL (NFD - Normal Force Diagram):</strong></p>
+                    <p><strong>Untuk balok horizontal dengan beban vertikal:</strong></p>
+                    <p>• N = 0 di seluruh panjang balok</p>
+                    <p>• Diagram berupa garis horizontal di N = 0</p>
+                    
+                    <div class="info-box">
+                    ✅ <strong>Tips Penting:</strong><br>
+                    • Selalu cek keseimbangan: ΣF = 0 dan ΣM = 0<br>
+                    • Perhatikan konvensi tanda yang digunakan<br>
+                    • Diagram harus kontinu (tidak terputus) kecuali di beban terpusat<br>
+                    • Gunakan titik-titik kritis untuk membantu menggambar kurva<br>
+                    • Momen maksimum selalu terjadi di lokasi V = 0
+                    </div>
+                </div>
+            `;
+            
+            div.innerHTML = html;
+        }
+        
+        function drawShearDiagram(length, overhangLeft, overhangRight, load, loadPos, distLoad, distStart, distEnd,
+                                 leftPointLoad, leftPointPos, leftDistLoad, rightPointLoad, rightPointPos, rightDistLoad, RA, RB) {
+            const canvas = document.getElementById('shearCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 1200;
+            canvas.height = 450;
+            
+            const totalLength = overhangLeft + length + overhangRight;
+            const padding = 100;
+            const graphWidth = canvas.width - 2 * padding;
+            const graphHeight = 250;
+            const baseY = 225;
+            const scale = graphWidth / totalLength;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Calculate shear values
+            const points = [];
+            let maxShear = 0;
+            let minShear = 0;
+            
+            for (let i = 0; i <= 300; i++) {
+                const x = (i / 300) * totalLength;
+                const xFromA = x - overhangLeft;
+                let shear = 0;
+                
+                if (xFromA < 0) {
+                    // Left overhang
+                    const xFromLeft = x;
+                    if (leftDistLoad > 0) {
+                        shear -= leftDistLoad * xFromLeft;
+                    }
+                    if (leftPointLoad > 0 && xFromLeft > leftPointPos) {
+                        shear -= leftPointLoad;
+                    }
+                } else if (xFromA >= 0 && xFromA <= length) {
+                    // Main beam
+                    shear = RA;
+                    
+                    if (leftDistLoad > 0) {
+                        shear -= leftDistLoad * overhangLeft;
+                    }
+                    if (leftPointLoad > 0) {
+                        shear -= leftPointLoad;
+                    }
+                    
+                    if (xFromA > distStart && xFromA <= distEnd) {
+                        shear -= distLoad * (xFromA - distStart);
+                    } else if (xFromA > distEnd) {
+                        shear -= distLoad * (distEnd - distStart);
+                    }
+                    
+                    if (xFromA > loadPos && load > 0) {
+                        shear -= load;
+                    }
+                } else {
+                    // Right overhang
+                    const xFromB = xFromA - length;
+                    shear = -RB;
+                    
+                    if (rightDistLoad > 0) {
+                        shear -= rightDistLoad * xFromB;
+                    }
+                    if (rightPointLoad > 0 && xFromB > rightPointPos) {
+                        shear -= rightPointLoad;
+                    }
+                }
+                
+                points.push({ x, shear });
+                maxShear = Math.max(maxShear, shear);
+                minShear = Math.min(minShear, shear);
+            }
+            
+            const shearScale = Math.max(Math.abs(maxShear), Math.abs(minShear)) > 0 ? (graphHeight / 2) / Math.max(Math.abs(maxShear), Math.abs(minShear)) : 1;
+            
+            // Draw grid
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            for (let i = 0; i <= 10; i++) {
+                const x = padding + (i / 10) * graphWidth;
+                ctx.beginPath();
+                ctx.moveTo(x, 50);
+                ctx.lineTo(x, 400);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            
+            // Draw axes
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padding, baseY);
+            ctx.lineTo(padding + graphWidth, baseY);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(padding, 50);
+            ctx.lineTo(padding, 400);
+            ctx.stroke();
+            
+            // Draw diagram
+            ctx.strokeStyle = '#06b6d4';
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.3)';
+            ctx.lineWidth = 3;
+            
+            ctx.beginPath();
+            ctx.moveTo(padding, baseY - points[0].shear * shearScale);
+            
+            for (let i = 1; i < points.length; i++) {
+                const x = padding + points[i].x * scale;
+                const y = baseY - points[i].shear * shearScale;
+                ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            
+            ctx.lineTo(padding + graphWidth, baseY);
+            ctx.lineTo(padding, baseY);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Draw max/min lines
+            if (Math.abs(maxShear) > 0.01) {
+                const maxY = baseY - maxShear * shearScale;
+                ctx.strokeStyle = '#f43f5e';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(padding, maxY);
+                ctx.lineTo(padding + graphWidth, maxY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#f43f5e';
+                ctx.font = 'bold 13px Arial';
+                ctx.fillText('Max: ' + maxShear.toFixed(2) + ' kN', padding - 95, maxY + 5);
+            }
+            
+            if (Math.abs(minShear) > 0.01) {
+                const minY = baseY - minShear * shearScale;
+                ctx.strokeStyle = '#f43f5e';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(padding, minY);
+                ctx.lineTo(padding + graphWidth, minY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#f43f5e';
+                ctx.font = 'bold 13px Arial';
+                ctx.fillText('Min: ' + minShear.toFixed(2) + ' kN', padding - 95, minY + 5);
+            }
+            
+            // Labels
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Gaya Lintang (kN)', padding, 30);
+            ctx.fillText('0', padding - 30, baseY + 5);
+        }
+        
+        function drawMomentDiagram(length, overhangLeft, overhangRight, load, loadPos, distLoad, distStart, distEnd,
+                                  leftPointLoad, leftPointPos, leftDistLoad, rightPointLoad, rightPointPos, rightDistLoad, RA, RB) {
+            const canvas = document.getElementById('momentCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 1200;
+            canvas.height = 450;
+            
+            const totalLength = overhangLeft + length + overhangRight;
+            const padding = 100;
+            const graphWidth = canvas.width - 2 * padding;
+            const graphHeight = 300;
+            const baseY = 50;
+            const scale = graphWidth / totalLength;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Calculate moment values
+            const points = [];
+            let maxMoment = 0;
+            let minMoment = 0;
+            let maxMomentX = 0;
+            let minMomentX = 0;
+            
+            const distLength = distEnd - distStart;
+            const leftDistCenter = overhangLeft / 2;
+            const rightDistCenter = overhangRight / 2;
+            
+            for (let i = 0; i <= 300; i++) {
+                const x = (i / 300) * totalLength;
+                const xFromA = x - overhangLeft;
+                let moment = 0;
+                
+                if (xFromA < 0) {
+                    // Left overhang
+                    const xFromLeft = x;
+                    
+                    if (leftPointLoad > 0 && xFromLeft >= leftPointPos) {
+                        moment -= leftPointLoad * (xFromLeft - leftPointPos);
+                    }
+                    
+                    if (leftDistLoad > 0) {
+                        moment -= leftDistLoad * xFromLeft * xFromLeft / 2;
+                    }
+                } else if (xFromA >= 0 && xFromA <= length) {
+                    // Main beam
+                    moment = RA * xFromA;
+                    
+                    // Left overhang contributions
+                    if (leftPointLoad > 0) {
+                        moment -= leftPointLoad * (overhangLeft - leftPointPos + xFromA);
+                    }
+                    if (leftDistLoad > 0) {
+                        const totalLeftDistLoad = leftDistLoad * overhangLeft;
+                        moment -= totalLeftDistLoad * (leftDistCenter + xFromA);
+                    }
+                    
+                    // Main beam loads
+                    if (xFromA > distStart && xFromA <= distEnd) {
+                        const distX = xFromA - distStart;
+                        moment -= distLoad * distX * distX / 2;
+                    } else if (xFromA > distEnd) {
+                        moment -= distLoad * distLength * (xFromA - distStart - distLength / 2);
+                    }
+                    
+                    if (xFromA >= loadPos && load > 0) {
+                        moment -= load * (xFromA - loadPos);
+                    }
+                } else {
+                    // Right overhang
+                    const xFromB = xFromA - length;
+                    
+                    moment = -RB * xFromB;
+                    
+                    if (rightPointLoad > 0 && xFromB >= rightPointPos) {
+                        moment -= rightPointLoad * (xFromB - rightPointPos);
+                    }
+                    
+                    if (rightDistLoad > 0) {
+                        moment -= rightDistLoad * xFromB * xFromB / 2;
+                    }
+                }
+                
+                points.push({ x, moment });
+                
+                if (moment > maxMoment) {
+                    maxMoment = moment;
+                    maxMomentX = x;
+                }
+                if (moment < minMoment) {
+                    minMoment = moment;
+                    minMomentX = x;
+                }
+            }
+            
+            const momentRange = Math.max(Math.abs(maxMoment), Math.abs(minMoment));
+            const momentScale = momentRange > 0 ? graphHeight / momentRange : 1;
+            
+            // Draw grid
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            for (let i = 0; i <= 10; i++) {
+                const x = padding + (i / 10) * graphWidth;
+                ctx.beginPath();
+                ctx.moveTo(x, baseY);
+                ctx.lineTo(x, baseY + graphHeight + 50);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            
+            // Draw axes
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padding, baseY);
+            ctx.lineTo(padding + graphWidth, baseY);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(padding, baseY);
+            ctx.lineTo(padding, baseY + graphHeight + 50);
+            ctx.stroke();
+            
+            // Draw positive moment region
+            if (maxMoment > 0) {
+                ctx.strokeStyle = '#10b981';
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.3)';
+                ctx.lineWidth = 3;
+                
+                ctx.beginPath();
+                ctx.moveTo(padding, baseY);
+                
+                for (let i = 0; i < points.length; i++) {
+                    const x = padding + points[i].x * scale;
+                    const y = baseY + Math.max(0, points[i].moment) * momentScale;
+                    ctx.lineTo(x, y);
+                }
+                
+                ctx.lineTo(padding + graphWidth, baseY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            
+            // Draw negative moment region
+            if (minMoment < 0) {
+                ctx.strokeStyle = '#f43f5e';
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.3)';
+                ctx.lineWidth = 3;
+                
+                ctx.beginPath();
+                ctx.moveTo(padding, baseY);
+                
+                for (let i = 0; i < points.length; i++) {
+                    const x = padding + points[i].x * scale;
+                    const y = baseY + Math.min(0, points[i].moment) * momentScale;
+                    ctx.lineTo(x, y);
+                }
+                
+                ctx.lineTo(padding + graphWidth, baseY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            
+            // Draw max moment indicator
+            if (Math.abs(maxMoment) > 0.01) {
+                const maxY = baseY + maxMoment * momentScale;
+                ctx.strokeStyle = '#f43f5e';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(padding + (maxMomentX * scale), baseY);
+                ctx.lineTo(padding + (maxMomentX * scale), maxY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#10b981';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Mmax = ' + maxMoment.toFixed(2) + ' kN.m', padding + (maxMomentX * scale) - 50, maxY + 20);
+            }
+            
+            // Draw min moment indicator
+            if (Math.abs(minMoment) > 0.01) {
+                const minY = baseY + minMoment * momentScale;
+                ctx.strokeStyle = '#f43f5e';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(padding + (minMomentX * scale), baseY);
+                ctx.lineTo(padding + (minMomentX * scale), minY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#f43f5e';
+                ctx.font = 'bold 14px Arial';
+                ctx.fillText('Mmin = ' + minMoment.toFixed(2) + ' kN.m', padding + (minMomentX * scale) - 50, minY - 10);
+            }
+            
+            // Labels
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Momen Lentur (kN.m)', padding, 30);
+            ctx.fillText('0', padding - 30, baseY + 5);
+        }
+        
+        function drawNormalDiagram() {
+            const canvas = document.getElementById('normalCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 1200;
+            canvas.height = 300;
+            
+            const padding = 100;
+            const graphWidth = canvas.width - 2 * padding;
+            const baseY = 150;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw axes
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padding, baseY);
+            ctx.lineTo(padding + graphWidth, baseY);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(padding, 50);
+            ctx.lineTo(padding, 250);
+            ctx.stroke();
+            
+            // Draw zero line
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(padding, baseY);
+            ctx.lineTo(padding + graphWidth, baseY);
+            ctx.stroke();
+            
+            // Labels
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText('Gaya Normal (kN)', padding, 30);
+            ctx.fillText('0', padding - 30, baseY + 5);
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '13px Arial';
+            ctx.fillText('N = 0 kN (balok horizontal dengan beban vertikal)', padding + 200, baseY + 40);
+        }
+        
+        function resetForm() {
+            document.getElementById('length').value = 6;
+            document.getElementById('useOverhang').value = 'no';
+            document.getElementById('overhangLeft').value = 0;
+            document.getElementById('overhangRight').value = 0;
+            document.getElementById('load').value = 10;
+            document.getElementById('loadPosition').value = 4;
+            document.getElementById('distributedLoad').value = 0;
+            document.getElementById('distLoadStart').value = 0;
+            document.getElementById('distLoadEnd').value = 6;
+            document.getElementById('leftPointLoad').value = 0;
+            document.getElementById('leftPointPos').value = 0;
+            document.getElementById('leftDistLoad').value = 0;
+            document.getElementById('rightPointLoad').value = 0;
+            document.getElementById('rightPointPos').value = 0;
+            document.getElementById('rightDistLoad').value = 0;
+            document.getElementById('supportLeft').value = 'pin';
+            document.getElementById('supportRight').value = 'roller';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('overhangSection').style.display = 'none';
+            document.getElementById('overhangLoadsSection').style.display = 'none';
+            drawBeam();
+        }
+        
+        // Initial draw
+        drawBeam();
+        
+        // Redraw on input change
+        document.querySelectorAll('input, select').forEach(input => {
+            input.addEventListener('input', drawBeam);
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a28697653914717',t:'MTc2MzgxNDM1Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
